@@ -60,6 +60,8 @@ export const Onboarding = () => {
     submitData.append('jobType', formData.jobType);
 
     try {
+      const startTime = Date.now();
+      
       const response = await fetch('/api/analyze', {
         method: 'POST',
         body: submitData,
@@ -70,6 +72,13 @@ export const Onboarding = () => {
       }
       
       const data = await response.json();
+      
+      // Artificial delay for UX (minimum 5 seconds)
+      const elapsedTime = Date.now() - startTime;
+      if (elapsedTime < 5000) {
+        await new Promise(resolve => setTimeout(resolve, 5000 - elapsedTime));
+      }
+      
       setIsSubmitting(false);
       navigate('/dashboard', { state: { analysisData: data } });
     } catch (error) {

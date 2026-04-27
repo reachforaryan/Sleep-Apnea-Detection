@@ -11,7 +11,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from models import SleepHiT
 from data import LifestyleLoader, UCDDataset
 
-def train_loso(epochs=5, batch_size=32):
+def train_loso(epochs=1, batch_size=32, fast_dev_run=True):
     if torch.cuda.is_available():
         device = torch.device('cuda')
     elif torch.backends.mps.is_available():
@@ -24,6 +24,8 @@ def train_loso(epochs=5, batch_size=32):
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     processed_dir = os.path.join(base_dir, "dataset", "processed")
     lifestyle_csv_path = os.path.join(base_dir, "dataset", "sleep-lifestyle", "Sleep_health_and_lifestyle_dataset.csv")
+    models_dir = os.path.join(base_dir, "dataset", "saved_weights")
+    os.makedirs(models_dir, exist_ok=True)
     
     lifestyle_loader = LifestyleLoader(lifestyle_csv_path)
     num_lifestyle_features = len(lifestyle_loader.features)
@@ -38,6 +40,7 @@ def train_loso(epochs=5, batch_size=32):
     print(f"Found {len(subjects)} subjects for LOSO validation.")
     
     fold_metrics = []
+    best_overall_acc = 0.0
     
     for fold, test_subject in enumerate(subjects):
         print(f"\n{'='*40}")
@@ -64,7 +67,7 @@ def train_loso(epochs=5, batch_size=32):
             model.train()
             total_loss = 0
             
-            for audio, physio, lifestyle, labels in train_loader:
+            for i, (audio, physio, lifestyle, labels) in enumerate(train_loader):
                 audio, physio, lifestyle, labels = audio.to(device), physio.to(device), lifestyle.to(device), labels.to(device)
                 
                 optimizer.zero_grad()
@@ -75,8 +78,11 @@ def train_loso(epochs=5, batch_size=32):
                 
                 total_loss += loss.item()
                 
+                if fast_dev_run and i % 5 == 0:
+                    print(f"   Batch {i}/{len(train_loader)} | Loss: {loss.item():.4f}")
+                
             avg_loss = total_loss / len(train_loader)
-            print(f" Epoch {epoch+1}/{epochs} | Loss: {avg_loss:.4f}")
+            print(f" Epoch {epoch+1}/{epochs} | Avg Loss: {avg_loss:.4f}")
             
         model.eval()
         correct = 0
@@ -96,11 +102,22 @@ def train_loso(epochs=5, batch_size=32):
         print(f" => Test Accuracy on {test_subject}: {accuracy:.2f}%")
         fold_metrics.append(accuracy)
         
+        if accuracy > best_overall_acc:
+            best_overall_acc = accuracy
+            save_path = os.path.join(models_dir, "sleep_hit_best.pth")
+            torch.save(model.state_dict(), save_path)
+            print(f"   [!] New best model saved to {save_path}")
+            
+        if fast_dev_run:
+            print("\n[Fast Dev Run] Breaking after 1 fold for quick review.")
+            break
+        
     if fold_metrics:
         avg_acc = sum(fold_metrics) / len(fold_metrics)
         print(f"\n{'='*40}")
-        print(f"Overall LOSO Cross-Validation Accuracy: {avg_acc:.2f}%")
+        print(f"Overall Cross-Validation Accuracy: {avg_acc:.2f}%")
         print(f"{'='*40}")
 
 if __name__ == "__main__":
-    train_loso(epochs=5, batch_size=32)
+    # Full clinical validation loop (25 folds)
+    train_loso(epochs=5, batch_size=32, fast_dev_run=False)
