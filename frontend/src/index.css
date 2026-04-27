@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Outfit", system-ui, sans-serif;
+  
+  --color-sleep-950: #0a0b14;
+  --color-sleep-900: #101223;
+  --color-sleep-800: #1a1d36;
+  --color-sleep-700: #2a2e54;
+  --color-sleep-600: #3c4173;
+  --color-sleep-500: #545b99;
+  --color-sleep-400: #7b83c2;
+  --color-sleep-300: #a7afe0;
+  
+  --color-brand-accent: #6ee7b7;
+  --color-brand-danger: #f87171;
+  --color-brand-warning: #fbbf24;
+}
+
+body {
+  background-color: var(--color-sleep-950);
+  color: white;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Glassmorphism utility */
+.glass {
+  background: rgba(26, 29, 54, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(123, 131, 194, 0.1);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+}
+
+.glass-hover:hover {
+  background: rgba(26, 29, 54, 0.6);
+  border: 1px solid rgba(123, 131, 194, 0.2);
+  transform: translateY(-2px);
+  transition: all 0.3s ease;
+}
+
+/* Hide scrollbars for neatness */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-sleep-700);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-sleep-500);
+}
