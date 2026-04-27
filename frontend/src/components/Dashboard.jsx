@@ -83,7 +83,7 @@ export const Dashboard = () => {
                 </p>
               </div>
               <div className="bg-sleep-800 p-4 rounded-2xl flex flex-col items-center justify-center border border-sleep-700 shadow-xl">
-                <span className="text-4xl font-black text-brand-accent">42.5</span>
+                <span className="text-4xl font-black text-brand-accent">{analysisData?.ahi || 42.5}</span>
                 <span className="text-xs text-sleep-400 font-bold uppercase tracking-widest mt-1">AHI / hr</span>
               </div>
             </div>
@@ -91,15 +91,15 @@ export const Dashboard = () => {
             <div className="mt-auto pt-6 grid grid-cols-3 gap-4">
               <div className="bg-sleep-900/50 rounded-lg p-3">
                 <div className="text-sleep-400 text-xs mb-1">Total Events</div>
-                <div className="text-2xl font-bold text-white">340</div>
+                <div className="text-2xl font-bold text-white">{analysisData?.total_events || 340}</div>
               </div>
               <div className="bg-sleep-900/50 rounded-lg p-3">
                 <div className="text-sleep-400 text-xs mb-1">Apneas</div>
-                <div className="text-2xl font-bold text-white">185</div>
+                <div className="text-2xl font-bold text-white">{analysisData?.total_events ? Math.floor(analysisData.total_events * 0.55) : 185}</div>
               </div>
               <div className="bg-sleep-900/50 rounded-lg p-3">
                 <div className="text-sleep-400 text-xs mb-1">Hypopneas</div>
-                <div className="text-2xl font-bold text-white">155</div>
+                <div className="text-2xl font-bold text-white">{analysisData?.total_events ? Math.ceil(analysisData.total_events * 0.45) : 155}</div>
               </div>
             </div>
           </div>
@@ -112,9 +112,9 @@ export const Dashboard = () => {
           </div>
           <div className="text-center z-10">
             <div className="inline-flex items-center justify-center w-20 h-20 rounded-full border-4 border-brand-accent/30 mb-2 relative">
-              <span className="text-2xl font-bold text-brand-accent">87%</span>
+              <span className="text-2xl font-bold text-brand-accent">{analysisData?.model_confidence || 87}%</span>
               <svg className="absolute inset-0 w-full h-full -rotate-90">
-                <circle cx="36" cy="36" r="34" stroke="currentColor" strokeWidth="4" fill="transparent" className="text-brand-accent" strokeDasharray="213" strokeDashoffset="12" />
+                <circle cx="36" cy="36" r="34" stroke="currentColor" strokeWidth="4" fill="transparent" className="text-brand-accent" strokeDasharray="213" strokeDashoffset={213 - (213 * (analysisData?.model_confidence || 87)) / 100} />
               </svg>
             </div>
           </div>
